@@ -8,9 +8,15 @@
 
 ---
 
-## 🚀 Descarga Directa (APK v1.0)
+## 📥 Descarga Directa (Releases v1.1 — Compatible con Todos los Dispositivos)
 
-Puedes descargar e instalar directamente el APK firmado de la versión **1.0** para cualquier dispositivo Android (Android 7.0+ / API 24+) desde la sección oficial de **[Releases v1.0](../../releases/tag/v1.0)**.
+En la sección oficial de **[Releases v1.1](../../releases/tag/v1.1)** dispones de **dos variantes firmadas (v1 + v2 + v3)** para que elijas según tu dispositivo:
+
+1. 🟢 **`EdgeBarPro-v1.1-Universal.apk` (Recomendada para Motorola, Samsung, Xiaomi y cualquier móvil)**
+   * **100% libre de bloqueos de Google Play Protect**: No incluye servicios restringidos (`AccessibilityService` ni `NotificationListenerService` ni `QUERY_ALL_PACKAGES`), por lo que se instala directamente desde el navegador sin avisos ni bloqueos de Play Store / Play Protect.
+   * **Incluye Barra Lateral completa + Isla Dinámica**: Controles multimedia y ecualizador animado automáticos mediante `AudioManager`, estado de batería y carga, conexión Bluetooth/auriculares, modo silencio/vibración, temporizador en vivo y ocultación en pantalla completa.
+2. 🔵 **`EdgeBarPro-v1.1-Full.apk` (Edición Completa)**
+   * Añade integración opcional con el lector de notificaciones del sistema para mostrar títulos de canciones, carátulas de álbumes, llamadas entrantes y vista previa de notificaciones en la Isla Dinámica (sin `AccessibilityService` ni `QUERY_ALL_PACKAGES`).
 
 ---
 
@@ -24,13 +30,12 @@ Puedes descargar e instalar directamente el APK firmado de la versión **1.0** p
 * **Personalización Total**: Adapta los colores automáticamente al tema **Material You** del usuario o elige un color personalizado, y ajusta el ancho, alto, posición vertical y opacidad del tirador lateral.
 
 ### 2. 🏝️ Isla Dinámica Interactiva (Dynamic Island)
-* **Reproductor Multimedia con Ecualizador Animado**: Muestra carátula del álbum, ondas de audio en tiempo real y controles completos (*Anterior*, *Play/Pausa*, *Siguiente*) al expandir.
+* **Reproductor Multimedia con Ecualizador Animado**: Muestra ondas de audio en tiempo real y controles completos (*Anterior*, *Play/Pausa*, *Siguiente*) al expandir (y carátula/título en la edición *Full*).
 * **Avisos del Sistema y Conectividad**:
   * 🔋 Animación al conectar el cargador con porcentaje de batería.
   * 🎧 Detección automática al conectar auriculares Bluetooth o por cable.
   * 🔔 Indicador visual al cambiar entre modo **Sonido**, **Vibración** y **Silencio**.
   * ⏱️ Temporizador rápido integrado (`1m`, `5m`, `10m`) con cuenta atrás en vivo.
-  * 📞 Avisos de llamadas activas y notificaciones entrantes.
 * **Modo Pantalla Completa Inteligente**: La Isla Dinámica se oculta automáticamente al girar la pantalla en modo horizontal (juegos o vídeos a pantalla completa) y reaparece al volver a vertical.
 
 ---
@@ -43,11 +48,14 @@ Puedes descargar e instalar directamente el APK firmado de la versión **1.0** p
 
 ### Comandos
 ```bash
-# Compilar APK Debug
-./gradlew assembleDebug
+# Compilar Edición Universal (Sin bloqueos de Play Protect en instalación externa)
+./gradlew assembleUniversalRelease
 
-# Compilar APK y Android App Bundle (AAB) de Lanzamiento (Release)
-./gradlew assembleRelease bundleRelease
+# Compilar Edición Completa (Con soporte de carátulas y notificaciones)
+./gradlew assembleFullRelease
+
+# Compilar Android App Bundle (.aab) para Google Play Store
+./gradlew bundleFullRelease
 ```
 
 ---

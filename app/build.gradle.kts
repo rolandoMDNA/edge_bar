@@ -11,8 +11,20 @@ android {
     applicationId = "com.jok3r.edgebar"
     minSdk = 24
     targetSdk = 35
-    versionCode = 1
-    versionName = "1.0"
+    versionCode = 2
+    versionName = "1.1"
+  }
+
+  flavorDimensions += "edition"
+  productFlavors {
+    create("universal") {
+      dimension = "edition"
+      buildConfigField("boolean", "HAS_NOTIFICATION_LISTENER", "false")
+    }
+    create("full") {
+      dimension = "edition"
+      buildConfigField("boolean", "HAS_NOTIFICATION_LISTENER", "true")
+    }
   }
 
   signingConfigs {
@@ -27,14 +39,19 @@ android {
         storePassword = lines["storePassword"]
         keyAlias = lines["keyAlias"]
         keyPassword = lines["keyPassword"]
+        enableV1Signing = true
+        enableV2Signing = true
+        enableV3Signing = true
+        enableV4Signing = true
       }
     }
   }
 
   buildTypes {
     release {
-      isMinifyEnabled = true
-      isShrinkResources = true
+      // Desactivar ofuscación agresiva R8 para evitar falsos positivos heurísticos de Google Play Protect en instalación directa (APK)
+      isMinifyEnabled = false
+      isShrinkResources = false
       val propsFile = file("/home/joker/AndroidWorkspace/PlayStore_Release_EdgeBarPro/keystore/keystore.properties")
       if (propsFile.exists()) {
         signingConfig = signingConfigs.getByName("release")
@@ -49,7 +66,7 @@ android {
   buildFeatures {
     compose = true
     aidl = false
-    buildConfig = false
+    buildConfig = true
     shaders = false
   }
 

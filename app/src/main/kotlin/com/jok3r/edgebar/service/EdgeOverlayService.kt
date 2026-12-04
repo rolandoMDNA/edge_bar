@@ -50,7 +50,6 @@ class EdgeOverlayService : Service(), LifecycleOwnerWithSavedState {
 
     private lateinit var windowManager: WindowManager
     private var islandWindowManager: WindowManager? = null
-    private var islandUsingAccessibilityLayer = false
 
     private lateinit var composeView: ComposeView
     private var islandComposeView: ComposeView? = null
@@ -373,12 +372,8 @@ class EdgeOverlayService : Service(), LifecycleOwnerWithSavedState {
                     windowManager.updateViewLayout(composeView, windowLayoutParams)
                 }
 
-                // Verificar si el servicio de accesibilidad se acaba de activar para subir la Isla a TYPE_ACCESSIBILITY_OVERLAY
-                val canUseA11y = EdgeAccessibilityService.instance != null
-                if (isDynamicIslandEnabledState.value && islandComposeView != null && canUseA11y != islandUsingAccessibilityLayer) {
-                    hideIslandOverlay()
-                    showIslandOverlay()
-                } else if (isDynamicIslandEnabledState.value != prevIslandEnabled) {
+                mediaManager?.refreshSessionListener()
+                if (isDynamicIslandEnabledState.value != prevIslandEnabled) {
                     if (isDynamicIslandEnabledState.value) showIslandOverlay() else hideIslandOverlay()
                 } else if (isDynamicIslandEnabledState.value && islandComposeView != null) {
                     updateRotationAndIslandPlacement()
@@ -482,14 +477,9 @@ class EdgeOverlayService : Service(), LifecycleOwnerWithSavedState {
     private fun showIslandOverlay() {
         if (islandComposeView != null) return
 
-        val a11yService = EdgeAccessibilityService.instance
-        val targetContext: Context = a11yService ?: this
-        islandWindowManager = targetContext.getSystemService(WINDOW_SERVICE) as WindowManager
-        islandUsingAccessibilityLayer = a11yService != null
+        islandWindowManager = windowManager
 
-        val layoutFlag = if (a11yService != null) {
-            WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY
-        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+        val layoutFlag = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
         } else {
             @Suppress("DEPRECATION") WindowManager.LayoutParams.TYPE_PHONE
@@ -549,16 +539,11 @@ class EdgeOverlayService : Service(), LifecycleOwnerWithSavedState {
                             }
                             else -> {
                                 if (isLeft) {
-                                    if (featureNotificationsState.value) {
-                                        if (notificationTextState.value.isNotEmpty()) {
-                                            expandIslandTemporarily(IslandState.EXPANDED_NOTIFICATION, 4000L)
-                                        } else {
-                                            val opened = EdgeAccessibilityService.instance?.expandNotificationsShade() ?: false
-                                            if (!opened) {
-                                                notificationTextState.value = "Sin notificaciones recientes"
-                                                expandIslandTemporarily(IslandState.EXPANDED_NOTIFICATION, 2500L)
-                                            }
-                                        }
+                                    if (featureNotificationsState.value && notificationTextState.value.isNotEmpty()) {
+                                        expandIslandTemporarily(IslandState.EXPANDED_NOTIFICATION, 4000L)
+                                    } else if (featureMediaState.value && (islandState.value == IslandState.COLLAPSED || islandState.value == IslandState.ACTIVE_MEDIA)) {
+                                        islandState.value = IslandState.EXPANDED_MEDIA
+                                        updateRotationAndIslandPlacement()
                                     }
                                 } else {
                                     if (featureMediaState.value && (islandState.value == IslandState.COLLAPSED || islandState.value == IslandState.ACTIVE_MEDIA)) {
@@ -598,16 +583,8 @@ class EdgeOverlayService : Service(), LifecycleOwnerWithSavedState {
         }
 
         try {
-            islandWindowManager?.addView(islandComposeView, islandLayoutParams)
-        } catch (e: Exception) {
-            // Si el contexto de accesibilidad fallara por algún motivo, caemos de forma segura en windowManager normal
-            islandWindowManager = windowManager
-            islandUsingAccessibilityLayer = false
-            islandLayoutParams?.type = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O)
-                WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
-            else
-                @Suppress("DEPRECATION") WindowManager.LayoutParams.TYPE_PHONE
             windowManager.addView(islandComposeView, islandLayoutParams)
+        } catch (_: Exception) {
         }
     }
 

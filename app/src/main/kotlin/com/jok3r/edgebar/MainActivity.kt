@@ -47,8 +47,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.jok3r.edgebar.service.EdgeAccessibilityService
-import com.jok3r.edgebar.service.EdgeNotificationService
 import com.jok3r.edgebar.service.EdgeOverlayService
 import com.jok3r.edgebar.ui.theme.EdgeBarTheme
 
@@ -56,7 +54,6 @@ class MainActivity : ComponentActivity() {
 
     private val hasOverlayPermissionState = mutableStateOf(false)
     private val hasNotificationListenerState = mutableStateOf(false)
-    private val hasAccessibilityState = mutableStateOf(false)
     private val serviceRunningState = mutableStateOf(false)
 
     private lateinit var repository: AppRepository
@@ -81,7 +78,6 @@ class MainActivity : ComponentActivity() {
             EdgeBarTheme {
                 val hasOverlayPermission by hasOverlayPermissionState
                 val hasNotificationListener by hasNotificationListenerState
-                val hasAccessibility by hasAccessibilityState
                 val serviceRunning by serviceRunningState
 
                 var isRightEdge by remember { mutableStateOf(repository.getIsRightEdge()) }
@@ -230,71 +226,45 @@ class MainActivity : ComponentActivity() {
                             }
                         }
 
-                        // 3. PERMISOS COMPLEMENTARIOS PARA COMPORTAMIENTO EXCELENTE
-                        Card(
-                            modifier = Modifier.fillMaxWidth(),
-                            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
-                            shape = RoundedCornerShape(16.dp)
-                        ) {
-                            Column(
-                                modifier = Modifier.padding(16.dp),
-                                verticalArrangement = Arrangement.spacedBy(12.dp)
+                        // 3. PERMISOS COMPLEMENTARIOS (SOLO EDICIÓN COMPLETA)
+                        if (BuildConfig.HAS_NOTIFICATION_LISTENER) {
+                            Card(
+                                modifier = Modifier.fillMaxWidth(),
+                                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+                                shape = RoundedCornerShape(16.dp)
                             ) {
-                                Text(
-                                    text = "Permisos de Integración (100% Local)",
-                                    style = MaterialTheme.typography.titleMedium,
-                                    fontWeight = FontWeight.Bold
-                                )
-
-                                // Notificaciones y Sesiones Multimedia
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.SpaceBetween,
-                                    verticalAlignment = Alignment.CenterVertically
+                                Column(
+                                    modifier = Modifier.padding(16.dp),
+                                    verticalArrangement = Arrangement.spacedBy(12.dp)
                                 ) {
-                                    Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
-                                        Text(
-                                            text = if (hasNotificationListener) "Música y Notificaciones ✅" else "Música y Notificaciones",
-                                            fontWeight = FontWeight.SemiBold,
-                                            style = MaterialTheme.typography.bodyMedium
-                                        )
-                                        Text(
-                                            text = "Detecta canciones en reproducción, carátulas, llamadas y avisos.",
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                                        )
-                                    }
-                                    OutlinedButton(
-                                        onClick = { startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) }
-                                    ) {
-                                        Text(if (hasNotificationListener) "Activo" else "Activar")
-                                    }
-                                }
+                                    Text(
+                                        text = "Permiso Opcional de Integración",
+                                        style = MaterialTheme.typography.titleMedium,
+                                        fontWeight = FontWeight.Bold
+                                    )
 
-                                HorizontalDivider()
-
-                                // Accesibilidad para mostrar la Isla sobre el panel de notificaciones
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.SpaceBetween,
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
-                                        Text(
-                                            text = if (hasAccessibility) "Isla Sobre Notificaciones ✅" else "Mostrar Sobre Cortina de Notificaciones",
-                                            fontWeight = FontWeight.SemiBold,
-                                            style = MaterialTheme.typography.bodyMedium
-                                        )
-                                        Text(
-                                            text = "Evita que la Isla Dinámica desaparezca al bajar la barra de notificaciones o ajustes rápidos.",
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                                        )
-                                    }
-                                    OutlinedButton(
-                                        onClick = { startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) }
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        verticalAlignment = Alignment.CenterVertically
                                     ) {
-                                        Text(if (hasAccessibility) "Activo" else "Activar")
+                                        Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
+                                            Text(
+                                                text = if (hasNotificationListener) "Música y Notificaciones ✅" else "Música y Notificaciones",
+                                                fontWeight = FontWeight.SemiBold,
+                                                style = MaterialTheme.typography.bodyMedium
+                                            )
+                                            Text(
+                                                text = "Detecta títulos de canciones, carátulas, llamadas y avisos entrantes.",
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                            )
+                                        }
+                                        OutlinedButton(
+                                            onClick = { startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) }
+                                        ) {
+                                            Text(if (hasNotificationListener) "Activo" else "Activar")
+                                        }
                                     }
                                 }
                             }
@@ -613,7 +583,11 @@ class MainActivity : ComponentActivity() {
                                     IslandFeatureSwitchItem(
                                         icon = Icons.Default.MusicNote,
                                         title = "Reproductor y Ecualizador Multimedia",
-                                        subtitle = "Muestra carátula, ecualizador animado en vivo, controles al tocar y abre la app al mantener presionado.",
+                                        subtitle = if (BuildConfig.HAS_NOTIFICATION_LISTENER) {
+                                            "Muestra carátula, ecualizador animado en vivo, controles al tocar y abre la app al mantener presionado."
+                                        } else {
+                                            "Muestra ecualizador animado en vivo al reproducir música y controles (Anterior, Pausa/Play, Siguiente) al tocar."
+                                        },
                                         checked = featureMedia,
                                         onCheckedChange = {
                                             featureMedia = it
@@ -622,29 +596,31 @@ class MainActivity : ComponentActivity() {
                                         }
                                     )
 
-                                    IslandFeatureSwitchItem(
-                                        icon = Icons.Default.Call,
-                                        title = "Onda de Llamadas Entrantes",
-                                        subtitle = "Muestra un indicador de teléfono y ecualizador verde animado cuando entra una llamada.",
-                                        checked = featureCalls,
-                                        onCheckedChange = {
-                                            featureCalls = it
-                                            repository.saveFeatureCalls(it)
-                                            notifyServiceSettingsChanged()
-                                        }
-                                    )
+                                    if (BuildConfig.HAS_NOTIFICATION_LISTENER) {
+                                        IslandFeatureSwitchItem(
+                                            icon = Icons.Default.Call,
+                                            title = "Onda de Llamadas Entrantes",
+                                            subtitle = "Muestra un indicador de teléfono y ecualizador verde animado cuando entra una llamada.",
+                                            checked = featureCalls,
+                                            onCheckedChange = {
+                                                featureCalls = it
+                                                repository.saveFeatureCalls(it)
+                                                notifyServiceSettingsChanged()
+                                            }
+                                        )
 
-                                    IslandFeatureSwitchItem(
-                                        icon = Icons.Default.Notifications,
-                                        title = "Notificaciones en Burbuja",
-                                        subtitle = "Despliega avisos entrantes en la isla y permite ver la última notificación tocando el lado izquierdo.",
-                                        checked = featureNotifications,
-                                        onCheckedChange = {
-                                            featureNotifications = it
-                                            repository.saveFeatureNotifications(it)
-                                            notifyServiceSettingsChanged()
-                                        }
-                                    )
+                                        IslandFeatureSwitchItem(
+                                            icon = Icons.Default.Notifications,
+                                            title = "Notificaciones en Burbuja",
+                                            subtitle = "Despliega avisos entrantes en la isla y permite ver la última notificación tocando el lado izquierdo.",
+                                            checked = featureNotifications,
+                                            onCheckedChange = {
+                                                featureNotifications = it
+                                                repository.saveFeatureNotifications(it)
+                                                notifyServiceSettingsChanged()
+                                            }
+                                        )
+                                    }
 
                                     IslandFeatureSwitchItem(
                                         icon = Icons.Default.BatteryChargingFull,
@@ -761,25 +737,14 @@ class MainActivity : ComponentActivity() {
     private fun refreshPermissionsAndState() {
         hasOverlayPermissionState.value = Settings.canDrawOverlays(this)
         hasNotificationListenerState.value = isNotificationListenerEnabled()
-        hasAccessibilityState.value = isAccessibilityServiceEnabled()
         serviceRunningState.value = EdgeOverlayService.isRunning
     }
 
     private fun isNotificationListenerEnabled(): Boolean {
+        if (!BuildConfig.HAS_NOTIFICATION_LISTENER) return false
         val flat = Settings.Secure.getString(contentResolver, "enabled_notification_listeners") ?: return false
-        val cn = ComponentName(this, EdgeNotificationService::class.java)
+        val cn = ComponentName(packageName, "com.jok3r.edgebar.service.EdgeNotificationService")
         return flat.contains(cn.flattenToString())
-    }
-
-    private fun isAccessibilityServiceEnabled(): Boolean {
-        if (EdgeAccessibilityService.isEnabled()) return true
-        val expectedComponentName = ComponentName(this, EdgeAccessibilityService::class.java)
-        val enabledServicesSetting = Settings.Secure.getString(
-            contentResolver,
-            Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES
-        ) ?: return false
-        return enabledServicesSetting.contains(expectedComponentName.flattenToString()) ||
-                enabledServicesSetting.contains("${packageName}/${EdgeAccessibilityService::class.java.name}")
     }
 
     private fun startEdgeBarService() {

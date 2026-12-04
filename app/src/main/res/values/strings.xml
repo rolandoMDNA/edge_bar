@@ -1,6 +1,5 @@
 <resources>
     <string name="app_name">EdgeBar Pro</string>
-    <string name="accessibility_service_description">Permite mostrar la Isla Dinámica y el panel lateral EdgeBar Pro de forma fluida sobre el panel de ajustes rápidos y notificaciones.</string>
     <string name="grant_permission">Conceder Permiso de Superposición</string>
     <string name="start_service">Iniciar EdgeBar Pro</string>
     <string name="stop_service">Detener EdgeBar Pro</string>
